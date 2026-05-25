@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>凡人修仙传 · 韩立</title>
+<style>
+  :root {
+    --bg-deep: #060608;
+    --bg-dark: #0a0c14;
+    --bg-section: #0d1020;
+    --text-primary: #e0d8cc;
+    --text-secondary: #a09888;
+    --text-dim: #6a6458;
+    --gold: #c4a45a;
+    --gold-light: #d4b96a;
+    --gold-pale: #a08040;
+    --accent-green: #3a6b35;
+    --accent-red: #8b3a3a;
+    --accent-blue: #2a4a6b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #222 #060608;
+  }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: "Noto Serif SC", "Source Han Serif SC", "SimSun", "STSong", "Songti SC", serif;
+    line-height: 1.8;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Canvas Background ── */
+  #particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Sections ── */
+  section {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 24px;
+  }
+
+  .container {
+    max-width: 800px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* ── Hero ── */
+  #hero {
+    background: radial-gradient(ellipse at center, #0d1020 0%, #060608 70%);
+    text-align: center;
+  }
+
+  #hero .tag {
+    font-size: 0.9rem;
+    letter-spacing: 0.4em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 1.2s ease-out 0.3s forwards;
+  }
+
+  #hero h1 {
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 900;
+    color: var(--text-primary);
+    letter-spacing: 0.15em;
+    margin: 20px 0 10px;
+    opacity: 0;
+    animation: fadeUp 1.2s ease-out 0.6s forwards;
+  }
+
+  #hero .subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: var(--text-secondary);
+    letter-spacing: 0.1em;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 1.2s ease-out 0.9s forwards;
+  }
+
+  #hero .keywords {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp 1.2s ease-out 1.2s forwards;
+  }
+
+  #hero .keywords span {
+    font-size: 0.85rem;
+    color: var(--gold-pale);
+    letter-spacing: 0.2em;
+    padding: 6px 20px;
+    border: 1px solid rgba(196, 164, 90, 0.2);
+    border-radius: 2px;
+    transition: all 0.4s;
+  }
+
+  #hero .keywords span:hover {
+    border-color: var(--gold);
+    color: var(--gold-light);
+    text-shadow: 0 0 12px rgba(196, 164, 90, 0.4);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    opacity: 0;
+    animation: fadeUp 1s ease-out 1.8s forwards;
+  }
+
+  .scroll-hint::after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--text-dim), transparent);
+    margin: 12px auto 0;
+  }
+
+  /* ── Section Headers ── */
+  .section-num {
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--gold-pale);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-bottom: 32px;
+    color: var(--text-primary);
+  }
+
+  .section-quote {
+    font-size: 1.1rem;
+    color: var(--gold);
+    font-style: italic;
+    margin-bottom: 48px;
+    padding-left: 20px;
+    border-left: 2px solid var(--gold-pale);
+  }
+
+  /* ── Origin Section ── */
+  #origin {
+    background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-dark) 100%);
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 24px;
+    margin-top: 40px;
+  }
+
+  .stat-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    padding: 32px 24px;
+    text-align: center;
+    transition: all 0.6s;
+  }
+
+  .stat-card .label {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    margin-bottom: 12px;
+  }
+
+  .stat-card .value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .stat-card .value.dim { color: var(--accent-red); }
+  .stat-card .value.rise { color: var(--gold-light); }
+
+  /* ── Choices Section ── */
+  #choices {
+    background: var(--bg-dark);
+  }
+
+  .choice-item {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+    padding: 32px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .choice-item:last-child { border-bottom: none; }
+
+  .choice-marker {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--gold-pale);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: var(--gold);
+    background: rgba(196, 164, 90, 0.05);
+  }
+
+  .choice-content h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--text-primary);
+  }
+
+  .choice-content .path {
+    font-size: 0.85rem;
+    color: var(--gold);
+    margin-bottom: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .choice-content .desc {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  /* ── Philosophy Section ── */
+  #philosophy {
+    background: linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-deep) 100%);
+  }
+
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-top: 40px;
+  }
+
+  .pillar {
+    padding: 40px 32px;
+    background: rgba(255,255,255,0.015);
+    border: 1px solid rgba(255,255,255,0.04);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.5s;
+  }
+
+  .pillar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-pale), transparent);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .pillar:hover::before { opacity: 1; }
+
+  .pillar .icon {
+    font-size: 2rem;
+    margin-bottom: 20px;
+  }
+  .pillar h3 {
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+    letter-spacing: 0.08em;
+  }
+  .pillar .strike {
+    text-decoration: line-through;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+  .pillar .truth {
+    color: var(--gold-light);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .pillar p {
+    margin-top: 14px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  /* ── Breakthrough Section ── */
+  #breakthrough {
+    background: radial-gradient(ellipse at center bottom, #1a1010 0%, var(--bg-deep) 60%);
+    text-align: center;
+  }
+
+  .bt-quote {
+    font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+  }
+
+  .bt-quote em {
+    font-style: normal;
+    color: var(--gold-light);
+  }
+
+  .bt-detail {
+    max-width: 600px;
+    margin: 0 auto;
+    font-size: 1rem;
+    color: var(--text-secondary);
+    line-height: 1.9;
+  }
+
+  .bt-detail strong {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* ── Final Section ── */
+  #final {
+    background: linear-gradient(180deg, var(--bg-deep) 0%, #0a0c14 100%);
+    text-align: center;
+    min-height: 100vh;
+  }
+
+  #final .end-line {
+    width: 60px;
+    height: 1px;
+    background: var(--gold-pale);
+    margin: 0 auto 40px;
+  }
+
+  #final .big-quote {
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--text-primary);
+    margin-bottom: 48px;
+    letter-spacing: 0.06em;
+  }
+
+  #final .footnote {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-stagger > * {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+  }
+
+  .reveal-stagger.visible > *:nth-child(1) { transition-delay: 0s; opacity: 1; transform: translateY(0); }
+  .reveal-stagger.visible > *:nth-child(2) { transition-delay: 0.15s; opacity: 1; transform: translateY(0); }
+  .reveal-stagger.visible > *:nth-child(3) { transition-delay: 0.3s; opacity: 1; transform: translateY(0); }
+  .reveal-stagger.visible > *:nth-child(4) { transition-delay: 0.45s; opacity: 1; transform: translateY(0); }
+  .reveal-stagger.visible > *:nth-child(5) { transition-delay: 0.6s; opacity: 1; transform: translateY(0); }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    section { padding: 60px 16px; }
+    .choice-item { flex-direction: column; gap: 16px; }
+    .stat-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section id="hero">
+  <div class="tag">凡人修仙传</div>
+  <h1>我本凡人</h1>
+  <p class="subtitle">一个被判定为"伪灵根"的山村少年<br>如何一步步走完最长的仙途</p>
+  <div class="keywords">
+    <span>隐忍</span><span>谨慎</span><span>积累</span><span>蜕变</span>
+  </div>
+  <div class="scroll-hint">向下滚动 · 走入韩立的修仙路</div>
+</section>
+
+<!-- ═══════════ 起点 ═══════════ -->
+<section id="origin">
+  <div class="container">
+    <div class="section-num reveal">第一章</div>
+    <h2 class="section-title reveal">最差的起点</h2>
+    <div class="section-quote reveal">
+      "灵根资质——伪灵根。在修仙界，这是最差的评价。"
+    </div>
+    <p class="reveal" style="color:var(--text-secondary);line-height:1.9;">
+      韩立出身七玄门，一个不起眼的山村少年。当他第一次踏入修仙世界，迎接他的不是机缘与期待，而是残酷的评判——<strong style="color:var(--accent-red);">伪灵根</strong>，修仙资质中最差的一种。天资不够、资源匮乏、没有背景。他拥有的，只有一条命，和一颗不服输的心。
+    </p>
+    <div class="stat-grid reveal-stagger">
+      <div class="stat-card">
+        <div class="label">灵根资质</div>
+        <div class="value dim">伪灵根</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">出身</div>
+        <div class="value">山村少年</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">起点评价</div>
+        <div class="value dim">最底层</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">最终成就</div>
+        <div class="value rise">仙界道祖</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 抉择 ═══════════ -->
+<section id="choices">
+  <div class="container">
+    <div class="section-num reveal">第二章</div>
+    <h2 class="section-title reveal">每一次抉择</h2>
+    <div class="section-quote reveal">
+      "人生最大的分水岭，不是天赋，而是选择。"
+    </div>
+
+    <div class="reveal-stagger">
+      <div class="choice-item">
+        <div class="choice-marker">壹</div>
+        <div class="choice-content">
+          <h3>离开七玄门，踏入黄枫谷</h3>
+          <p class="path">安稳的凡人生活 → 未知的修仙之路</p>
+          <p class="desc">留在七玄门，他可以做一辈子的外门弟子，混吃等死。但他选择了踏入修仙宗门。这一步，意味着放弃所有已知的安全感，走向一个随时可能陨落的世界。<strong style="color:var(--gold);">真正的勇气，是明知前方凶险，仍选择出发。</strong></p>
+        </div>
+      </div>
+
+      <div class="choice-item">
+        <div class="choice-marker">贰</div>
+        <div class="choice-content">
+          <h3>修炼大衍决</h3>
+          <p class="path">承认灵根缺陷 → 以神识弥补天赋</p>
+          <p class="desc">灵根差，修炼速度就慢——这是修仙界的铁律。但韩立没有自怨自艾，他找到了另一条路：<strong style="color:var(--gold);">强化神识</strong>。大衍决是极其痛苦的功法，每一次修炼都如同撕裂灵魂，但他坚持了下来。当一条路走不通时，他没有抱怨路不好，而是修了一条新的路。</p>
+        </div>
+      </div>
+
+      <div class="choice-item">
+        <div class="choice-marker">叁</div>
+        <div class="choice-content">
+          <h3>逃往乱星海</h3>
+          <p class="path">被追杀至绝境 → 置之死地而后生</p>
+          <p class="desc">在许多人看来，这是"韩跑跑"式的懦弱——打不过就跑。但乱星海是比天南大陆更危险百倍的地方。他的"逃跑"从来不是懦弱，而是<strong style="color:var(--gold);">战略性生存</strong>。在乱星海，他从猎物变成了猎人，从被迫逃亡到纵横四海。</p>
+        </div>
+      </div>
+
+      <div class="choice-item">
+        <div class="choice-marker">肆</div>
+        <div class="choice-content">
+          <h3>每一次出手的时机</h3>
+          <p class="path">隐忍等待 → 一击必杀</p>
+          <p class="desc">韩立从不轻易出手，但当他出手时，往往是经过了漫长的观察与准备。他不逞英雄，不意气用事。这种"不冲动"被误解为懦弱，但<strong style="color:var(--gold);">真正的强者不是随时随地挥拳的人，而是能控制自己什么时候挥拳的人。</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 力量哲学 ═══════════ -->
+<section id="philosophy">
+  <div class="container">
+    <div class="section-num reveal">第三章</div>
+    <h2 class="section-title reveal">韩立的力量哲学</h2>
+    <div class="section-quote reveal">
+      "世人以为力量是天赋、是奇遇、是一朝顿悟。<br>韩立的答案是：都不是。"
+    </div>
+    <div class="pillars reveal-stagger">
+      <div class="pillar">
+        <div class="icon">&#9655;</div>
+        <h3>日积月累</h3>
+        <p class="strike">不是天赋异禀</p>
+        <p class="truth">是瓶中灵液一滴一滴的积累</p>
+        <p>韩立最大的秘密——神秘小瓶，可以催熟灵药。但这并不意味着不劳而获。他仍然需要数十年如一日的等待、照料、积累。小瓶只是工具，坚持才是核心。</p>
+      </div>
+      <div class="pillar">
+        <div class="icon">&#9655;</div>
+        <h3>充分准备</h3>
+        <p class="strike">不是临阵突破</p>
+        <p class="truth">是战斗前就准备好了所有底牌</p>
+        <p>每一次看似"以弱胜强"的战斗，背后都是韩立提前准备好的法宝、符箓、丹药和逃跑路线。他的胜利从来不是运气，而是精密的计算与准备。</p>
+      </div>
+      <div class="pillar">
+        <div class="icon">&#9655;</div>
+        <h3>极致谨慎</h3>
+        <p class="strike">不是胆小怕事</p>
+        <p class="truth">是知己知彼，不打无把握之仗</p>
+        <p>修仙界弱肉强食，一步走错就是万劫不复。韩立的谨慎不是性格缺陷，而是生存智慧。他用谨慎为自己赢得了最宝贵的资源——时间。</p>
+      </div>
+      <div class="pillar">
+        <div class="icon">&#9655;</div>
+        <h3>孤独前行</h3>
+        <p class="strike">不是不合群</p>
+        <p class="truth">是明白了修仙之路终究是一个人的路</p>
+        <p>韩立很少有真正的朋友，因为他知道在修仙界，利益面前一切情谊都脆弱不堪。他选择依靠自己，在孤独中变得坚不可摧。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 突破 ═══════════ -->
+<section id="breakthrough">
+  <div class="container">
+    <div class="section-num reveal">第四章</div>
+    <h2 class="section-title reveal">突破懦弱</h2>
+    <p class="bt-quote reveal">
+      什么是真正的<em>勇敢</em>？
+    </p>
+    <div class="bt-detail reveal">
+      <p>很多人说韩立"怂"——能跑就跑，能躲就躲，从不正面硬刚。</p>
+      <br>
+      <p>但仔细看他的每一次战斗：<strong>当他决定出手，从来都是一击必杀。</strong></p>
+      <br>
+      <p>韩立的勇敢，不是莽夫的冲动，而是——</p>
+      <p><strong>明知对手强于自己，仍选择迎战，</strong></p>
+      <p>因为你已经做好了万全的准备；</p>
+      <br>
+      <p><strong>明知前方凶多吉少，仍选择前行，</strong></p>
+      <p>因为你比任何人都清楚退路在哪里；</p>
+      <br>
+      <p><strong>明知修仙之路九死一生，仍走下去，</strong></p>
+      <p>因为这是你自己选的路，跪着也要走完。</p>
+      <br>
+      <br>
+      <p style="color:var(--gold-light);font-size:1.1rem;font-weight:600;">
+        懦弱是不知道自己在做什么。<br>
+        而韩立的每一步，都经过冷静的计算。<br>
+        这不是懦弱，这是——<strong>大勇若怯</strong>。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 终章 ═══════════ -->
+<section id="final">
+  <div class="container">
+    <div class="section-num reveal">终章</div>
+    <div class="end-line reveal"></div>
+    <p class="big-quote reveal">
+      从山村少年，到仙界道祖。<br>
+      从伪灵根的"废柴"，到万仙敬仰的韩天尊。<br>
+      韩立用了数千年，向整个修仙界证明了一件事——
+    </p>
+    <p class="reveal" style="font-size:clamp(1.8rem,4vw,2.6rem);font-weight:900;color:var(--gold-light);letter-spacing:0.12em;margin-bottom:56px;">
+      最差的起点<br>也能走向最远的终点
+    </p>
+    <p class="reveal" style="color:var(--text-secondary);font-size:1.1rem;line-height:2;max-width:600px;margin:0 auto 60px;">
+      凡人修仙，修的不仅是仙，更是心。<br>
+      韩立的故事告诉我们：<br>
+      天资不重要，背景不重要，起点不重要。<br>
+      重要的是——<strong style="color:var(--gold);">你每一次在放弃边缘选择坚持，<br>你每一次在恐惧面前选择前行，<br>你每一次在绝境之中选择相信自己。</strong>
+    </p>
+    <p class="footnote reveal">—— 凡人修仙传 · 忘语 著 ——</p>
+  </div>
+</section>
+
+<script>
+// ── Particle Background ──
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let w, h;
+
+function resize() {
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const PARTICLE_COUNT = 80;
+
+class Particle {
+  constructor() {
+    this.reset(true);
+  }
+  reset(init = false) {
+    this.x = Math.random() * w;
+    this.y = init ? Math.random() * h : h + 20;
+    this.size = Math.random() * 1.5 + 0.3;
+    this.speedY = -(Math.random() * 0.3 + 0.08);
+    this.speedX = (Math.random() - 0.5) * 0.2;
+    this.opacity = Math.random() * 0.5 + 0.1;
+    this.opacitySpeed = Math.random() * 0.003 + 0.001;
+    this.fadeDir = Math.random() > 0.5 ? 1 : -1;
+  }
+  update() {
+    this.y += this.speedY;
+    this.x += this.speedX;
+    this.opacity += this.opacitySpeed * this.fadeDir;
+    if (this.opacity > 0.6) this.fadeDir = -1;
+    if (this.opacity < 0.08) this.fadeDir = 1;
+    if (this.y < -10 || this.x < -10 || this.x > w + 10) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(196,164,90,${this.opacity})`;
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < PARTICLE_COUNT; i++) {
+  particles.push(new Particle());
+}
+
+function animate() {
+  ctx.clearRect(0, 0, w, h);
+  particles.forEach(p => { p.update(); p.draw(); });
+  // Draw subtle connections
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 100) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(196,164,90,${0.03 * (1 - dist / 100)})`;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ── Scroll Reveal ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+
+document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => {
+  observer.observe(el);
+});
+
+// ── Parallax subtle effect on scroll ──
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  const hero = document.getElementById('hero');
+  if (hero) {
+    const heroText = hero.querySelector('h1');
+    if (heroText) {
+      heroText.style.transform = `translateY(${scrollY * 0.08}px)`;
+    }
+  }
+});
+</script>
+
+</body>
+</html>
